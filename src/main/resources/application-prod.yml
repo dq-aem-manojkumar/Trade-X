@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: ${PROD_DB_URL:jdbc:postgresql://localhost:5432/tradex}
+    username: ${PROD_DB_USERNAME:postgres}
+    password: ${PROD_DB_PASSWORD:admin}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+
+  flyway:
+    locations: ${PROD_FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/seed/prod}
+
+  output:
+    ansi:
+      enabled: NEVER
+
+tradex:
+  cors:
+    allowed-origins:
+      - ${LOCAL_FRONTEND_URL:http://localhost:3000}
+
+logging:
+  level:
+    root: ${PROD_LOG_LEVEL_ROOT:INFO}
+    com.tradex: ${PROD_LOG_LEVEL_APP:INFO}
+    org.springframework.security: ${PROD_LOG_LEVEL_SECURITY:WARN}
+    org.hibernate.SQL: ${PROD_LOG_LEVEL_SQL:WARN}

@@ -1,0 +1,77 @@
+version: "3.9"
+
+services:
+  tradex-db:
+    image: postgres:16
+    container_name: tradex-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: tradex
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - tradex_pg_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tradex"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - tradex-network
+
+  tradex-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: tradex-app
+    restart: unless-stopped
+
+    depends_on:
+      tradex-db:
+        condition: service_healthy
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      APP_NAME: trade-x
+      PORT: 8080
+
+      LOCAL_DB_URL: jdbc:postgresql://tradex-db:5432/tradex
+      LOCAL_DB_USERNAME: postgres
+      LOCAL_DB_PASSWORD: admin
+      DB_DRIVER: org.postgresql.Driver
+
+      FLYWAY_ENABLED: true
+      FLYWAY_BASELINE_ON_MIGRATE: true
+      FLYWAY_LOCATIONS: classpath:db/migration
+
+      HIBERNATE_TIMEZONE: UTC
+      HIBERNATE_FORMAT_SQL: false
+      JPA_DDL_AUTO: validate
+
+      CLERK_ISSUER_URI: https://neutral-gorilla-89.clerk.accounts.dev
+      CLERK_SECRET_KEY: sk_test_replace_me
+      CLERK_API_URL: https://api.clerk.com/v1
+
+      LOG_LEVEL_ROOT: INFO
+      LOG_LEVEL_APP: DEBUG
+      LOG_LEVEL_SECURITY: INFO
+      LOG_LEVEL_SQL: INFO
+
+    networks:
+      - tradex-network
+
+volumes:
+  tradex_pg_data:
+
+networks:
+  tradex-network:
